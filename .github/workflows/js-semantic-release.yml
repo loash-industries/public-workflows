@@ -62,6 +62,15 @@ on:
         description: Working directory for running commands (e.g., for monorepos)
         default: "."
         required: false
+      install_directory:
+        type: string
+        description: >-
+          Directory that holds the lockfile and where dependencies are
+          installed. Defaults to working_directory. For a package in a
+          workspace subfolder, set working_directory to the package and this
+          to the workspace root (".").
+        default: ""
+        required: false
     secrets:
       GH_AUTH_TOKEN:
         description: >-
@@ -89,7 +98,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Node Base actions
-        uses: loash-industries/public-workflows/.github/actions/node-base-actions@7f3d345e01a92525698a5d6148497fa0e8e133e9 # v0.3.0
+        uses: loash-industries/public-workflows/.github/actions/node-base-actions@f85b07e8cfacb87a157767c24d88ea5d89b3ad03 # install_directory
         with:
           node_version: ${{ inputs.node_version }}
           npm_client: ${{ inputs.npm_client }}
@@ -97,6 +106,7 @@ jobs:
           node_modules_cache_key_prefix: node-modules-release
           yarn_version: ${{ inputs.yarn_version }}
           working_directory: ${{ inputs.working_directory }}
+          install_directory: ${{ inputs.install_directory }}
 
       - name: Build package
         working-directory: ${{ inputs.working_directory }}
@@ -138,7 +148,7 @@ jobs:
       # Install scripts already ran in the build job. They are skipped here,
       # where they could mint an npm publish token.
       - name: Node Base actions
-        uses: loash-industries/public-workflows/.github/actions/node-base-actions@7f3d345e01a92525698a5d6148497fa0e8e133e9 # v0.3.0
+        uses: loash-industries/public-workflows/.github/actions/node-base-actions@f85b07e8cfacb87a157767c24d88ea5d89b3ad03 # install_directory
         env:
           npm_config_ignore_scripts: "true" # npm ci
           YARN_ENABLE_SCRIPTS: "false" # yarn 2+
@@ -150,6 +160,7 @@ jobs:
           node_modules_cache_key_prefix: node-modules-release
           yarn_version: ${{ inputs.yarn_version }}
           working_directory: ${{ inputs.working_directory }}
+          install_directory: ${{ inputs.install_directory }}
 
       - name: Check npm auth
         working-directory: ${{ inputs.working_directory }}

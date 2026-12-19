@@ -106,6 +106,7 @@ jobs:
 | `npm_staged_publishing` | no | `false` | [Stage](#staged-publishing) each release for 2FA approval instead of publishing it. Needs `npm_trusted_publishing` |
 | `build_output_path` | no | `dist` | Directory the build writes, relative to `working_directory` |
 | `working_directory` | no | `.` | Working directory (monorepo support) |
+| `install_directory` | no | `working_directory` | Directory with the lockfile, where dependencies are installed. Set to `.` for a package in a workspace subfolder |
 | `npm_registry_url` | no | - | Deprecated and ignored: the registry comes from `publishConfig.registry` or `.npmrc` |
 
 **Secrets:**
