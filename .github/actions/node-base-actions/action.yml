@@ -28,6 +28,14 @@ inputs:
     description: Working directory for running commands (e.g., for monorepos)
     default: "."
     required: false
+  install_directory:
+    description: >-
+      Directory that holds the lockfile and where dependencies are installed.
+      Defaults to working_directory. Set it to the workspace root (".") when
+      working_directory is an npm/yarn/pnpm workspace package whose lockfile
+      lives at the root.
+    default: ""
+    required: false
 
 runs:
   using: composite
@@ -66,14 +74,14 @@ runs:
       shell: bash
       env:
         NPM_CLIENT: ${{ inputs.npm_client }}
-        WORKING_DIR: ${{ inputs.working_directory }}
+        INSTALL_DIR: ${{ inputs.install_directory || inputs.working_directory }}
       run: |
         if [ "$NPM_CLIENT" = "yarn" ]; then
-          echo "file_name=${WORKING_DIR}/yarn.lock" >> "$GITHUB_OUTPUT"
+          echo "file_name=${INSTALL_DIR}/yarn.lock" >> "$GITHUB_OUTPUT"
         elif [ "$NPM_CLIENT" = "pnpm" ]; then
-          echo "file_name=${WORKING_DIR}/pnpm-lock.yaml" >> "$GITHUB_OUTPUT"
+          echo "file_name=${INSTALL_DIR}/pnpm-lock.yaml" >> "$GITHUB_OUTPUT"
         else
-          echo "file_name=${WORKING_DIR}/package-lock.json" >> "$GITHUB_OUTPUT"
+          echo "file_name=${INSTALL_DIR}/package-lock.json" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Setup Node.js
@@ -85,7 +93,7 @@ runs:
 
     - name: NPM client install
       shell: bash
-      working-directory: ${{ inputs.working_directory }}
+      working-directory: ${{ inputs.install_directory || inputs.working_directory }}
       env:
         NPM_CLIENT: ${{ inputs.npm_client }}
         YARN_VERSION: ${{ inputs.yarn_version }}
